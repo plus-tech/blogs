@@ -8,12 +8,12 @@
 ### 1. 主な構成とファイル
 
 #### 設定・Oracle 接続
-- [package.json](bookroomjs/package.json) / [next.config.mjs](bookroomjs/next.config.mjs)（`oracledb` を `serverComponentsExternalPackages` に指定）
+- [package.json](package.json) / [next.config.mjs](next.config.mjs)（`oracledb` を `serverComponentsExternalPackages` に指定）
 - [.env.local](bookroomjs/.env.local) / [.env.example](bookroomjs/.env.example)（`ORACLE_USER=username`, `ORACLE_PASSWORD=xxxx`, `ORACLE_CONNECT_STRING=localhost:1521/xepdb1`）
 - [oracle.js](bookroomjs/src/lib/oracle.js)（`oracledb` Thin モードのコネクションプール管理）
 
 #### サーバーサイド（Next.js API Route Handlers + Oracle）
-- [bookingRepository.js](bookroomjs/src/lib/bookingRepository.js) — `BOOKROOM_RESERVATIONS` / `BOOKROOM_RESERVATIONS_SEQ` への SQL 実行
+- [bookingRepository.js](src/lib/bookingRepository.js) — `BOOKROOM_RESERVATIONS` / `BOOKROOM_RESERVATIONS_SEQ` への SQL 実行
 - [bookingService.js](bookroomjs/src/lib/bookingService.js) — バリデーション、予約登録、日付別人数集計、削除処理
 - [route.js (`GET /api/health`)](bookroomjs/src/app/api/health/route.js)
 - [route.js (`GET / POST /api/bookings`)](bookroomjs/src/app/api/bookings/route.js)
