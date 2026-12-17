@@ -1,0 +1,6 @@
+{
+  "/page": "app/page.js",
+  "/status/page": "app/status/page.js",
+  "/register/page": "app/register/page.js",
+  "/api/bookings/daily-summary/route": "app/api/bookings/daily-summary/route.js"
+}
