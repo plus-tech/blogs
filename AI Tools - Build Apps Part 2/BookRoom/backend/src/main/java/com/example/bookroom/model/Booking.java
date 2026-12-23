@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 public class Booking {
 
     private Long id;
+    private String guestLastName;
+    private String guestFirstName;
     private String guestName;
     private String phoneNumber;
     private LocalDate checkInDate;
@@ -16,10 +18,12 @@ public class Booking {
     public Booking() {
     }
 
-    public Booking(Long id, String guestName, String phoneNumber,
-                   LocalDate checkInDate, LocalDate checkOutDate,
+    public Booking(Long id, String guestLastName, String guestFirstName, String guestName,
+                   String phoneNumber, LocalDate checkInDate, LocalDate checkOutDate,
                    int guestCount, LocalDateTime createdAt) {
         this.id = id;
+        this.guestLastName = guestLastName;
+        this.guestFirstName = guestFirstName;
         this.guestName = guestName;
         this.phoneNumber = phoneNumber;
         this.checkInDate = checkInDate;
@@ -34,6 +38,22 @@ public class Booking {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getGuestLastName() {
+        return guestLastName;
+    }
+
+    public void setGuestLastName(String guestLastName) {
+        this.guestLastName = guestLastName;
+    }
+
+    public String getGuestFirstName() {
+        return guestFirstName;
+    }
+
+    public void setGuestFirstName(String guestFirstName) {
+        this.guestFirstName = guestFirstName;
     }
 
     public String getGuestName() {

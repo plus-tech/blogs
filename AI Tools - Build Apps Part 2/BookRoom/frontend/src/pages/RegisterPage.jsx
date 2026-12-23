@@ -16,7 +16,8 @@ export default function RegisterPage({ onNavigate }) {
     return d;
   }, []);
 
-  const [guestName, setGuestName] = useState('');
+  const [guestLastName, setGuestLastName] = useState('');
+  const [guestFirstName, setGuestFirstName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [checkInDate, setCheckInDate] = useState(toDateInputValue(today));
   const [checkOutDate, setCheckOutDate] = useState(toDateInputValue(tomorrow));
@@ -39,8 +40,12 @@ export default function RegisterPage({ onNavigate }) {
     setErrorMsg('');
     setCreatedBooking(null);
 
-    if (!guestName.trim()) {
-      setErrorMsg('宿泊客氏名を入力してください。');
+    if (!guestLastName.trim()) {
+      setErrorMsg('姓を入力してください。');
+      return;
+    }
+    if (!guestFirstName.trim()) {
+      setErrorMsg('名を入力してください。');
       return;
     }
     if (!phoneNumber.trim()) {
@@ -55,14 +60,16 @@ export default function RegisterPage({ onNavigate }) {
     setSubmitting(true);
     try {
       const saved = await registerBooking({
-        guestName: guestName.trim(),
+        guestLastName: guestLastName.trim(),
+        guestFirstName: guestFirstName.trim(),
         phoneNumber: phoneNumber.trim(),
         checkInDate,
         checkOutDate,
         guestCount: Number(guestCount) || 1,
       });
       setCreatedBooking(saved);
-      setGuestName('');
+      setGuestLastName('');
+      setGuestFirstName('');
       setPhoneNumber('');
       setGuestCount(1);
     } catch (err) {
@@ -76,7 +83,7 @@ export default function RegisterPage({ onNavigate }) {
     <section className="page-section">
       <div className="page-header">
         <h1>宿泊登録</h1>
-        <p className="page-subtitle">宿泊客氏名、電話番号、宿泊期間を入力して予約を登録します。</p>
+        <p className="page-subtitle">宿泊客の姓・名、電話番号、宿泊期間を入力して予約を登録します。</p>
       </div>
 
       <div className="card form-card">
@@ -102,19 +109,36 @@ export default function RegisterPage({ onNavigate }) {
         )}
 
         <form onSubmit={handleSubmit} className="booking-form" noValidate>
-          <div className="form-group">
-            <label htmlFor="guestName">
-              宿泊客氏名 <span className="required">*</span>
-            </label>
-            <input
-              id="guestName"
-              type="text"
-              value={guestName}
-              onChange={(e) => setGuestName(e.target.value)}
-              placeholder="例: 山田 太郎"
-              maxLength={100}
-              required
-            />
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="guestLastName">
+                姓 <span className="required">*</span>
+              </label>
+              <input
+                id="guestLastName"
+                type="text"
+                value={guestLastName}
+                onChange={(e) => setGuestLastName(e.target.value)}
+                placeholder="例: 山田"
+                maxLength={50}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="guestFirstName">
+                名 <span className="required">*</span>
+              </label>
+              <input
+                id="guestFirstName"
+                type="text"
+                value={guestFirstName}
+                onChange={(e) => setGuestFirstName(e.target.value)}
+                placeholder="例: 太郎"
+                maxLength={50}
+                required
+              />
+            </div>
           </div>
 
           <div className="form-group">

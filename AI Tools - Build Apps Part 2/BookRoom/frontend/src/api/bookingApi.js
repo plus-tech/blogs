@@ -44,3 +44,8 @@ export async function deleteBooking(id) {
   });
   return handleResponse(res);
 }
+
+export async function fetchSceneryImages() {
+  const res = await fetch(`${API_BASE}/scenery/images`);
+  return handleResponse(res);
+}

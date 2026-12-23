@@ -20,5 +20,6 @@ public class WebConfig implements WebMvcConfigurer {
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addViewController("/register").setViewName("forward:/index.html");
         registry.addViewController("/status").setViewName("forward:/index.html");
+        registry.addViewController("/scenery").setViewName("forward:/index.html");
     }
 }
