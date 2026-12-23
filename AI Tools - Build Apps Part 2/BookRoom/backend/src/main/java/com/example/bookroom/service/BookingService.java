@@ -38,8 +38,13 @@ public class BookingService {
             throw new BadRequestException("チェックアウト日はチェックイン日より後の日付を指定してください");
         }
 
+        String lastName = request.getGuestLastName().trim();
+        String firstName = request.getGuestFirstName().trim();
+
         Booking booking = new Booking();
-        booking.setGuestName(request.getGuestName().trim());
+        booking.setGuestLastName(lastName);
+        booking.setGuestFirstName(firstName);
+        booking.setGuestName(lastName + " " + firstName);
         booking.setPhoneNumber(request.getPhoneNumber().trim());
         booking.setCheckInDate(request.getCheckInDate());
         booking.setCheckOutDate(request.getCheckOutDate());

@@ -10,6 +10,8 @@ import java.time.temporal.ChronoUnit;
 public class BookingResponse {
 
     private Long id;
+    private String guestLastName;
+    private String guestFirstName;
     private String guestName;
     private String phoneNumber;
 
@@ -28,6 +30,8 @@ public class BookingResponse {
     public static BookingResponse fromModel(Booking model) {
         BookingResponse res = new BookingResponse();
         res.setId(model.getId());
+        res.setGuestLastName(model.getGuestLastName());
+        res.setGuestFirstName(model.getGuestFirstName());
         res.setGuestName(model.getGuestName());
         res.setPhoneNumber(model.getPhoneNumber());
         res.setCheckInDate(model.getCheckInDate());
@@ -44,6 +48,22 @@ public class BookingResponse {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getGuestLastName() {
+        return guestLastName;
+    }
+
+    public void setGuestLastName(String guestLastName) {
+        this.guestLastName = guestLastName;
+    }
+
+    public String getGuestFirstName() {
+        return guestFirstName;
+    }
+
+    public void setGuestFirstName(String guestFirstName) {
+        this.guestFirstName = guestFirstName;
     }
 
     public String getGuestName() {

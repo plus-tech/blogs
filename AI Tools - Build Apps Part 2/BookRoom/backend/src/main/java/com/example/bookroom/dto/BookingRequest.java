@@ -11,9 +11,13 @@ import java.time.LocalDate;
 
 public class BookingRequest {
 
-    @NotBlank(message = "宿泊客氏名を入力してください")
-    @Size(max = 100, message = "宿泊客氏名は100文字以内で入力してください")
-    private String guestName;
+    @NotBlank(message = "姓を入力してください")
+    @Size(max = 50, message = "姓は50文字以内で入力してください")
+    private String guestLastName;
+
+    @NotBlank(message = "名を入力してください")
+    @Size(max = 50, message = "名は50文字以内で入力してください")
+    private String guestFirstName;
 
     @NotBlank(message = "電話番号を入力してください")
     @Size(max = 30, message = "電話番号は30文字以内で入力してください")
@@ -30,12 +34,20 @@ public class BookingRequest {
     @Max(value = 50, message = "宿泊人数は50名以内で指定してください")
     private Integer guestCount = 1;
 
-    public String getGuestName() {
-        return guestName;
+    public String getGuestLastName() {
+        return guestLastName;
     }
 
-    public void setGuestName(String guestName) {
-        this.guestName = guestName;
+    public void setGuestLastName(String guestLastName) {
+        this.guestLastName = guestLastName;
+    }
+
+    public String getGuestFirstName() {
+        return guestFirstName;
+    }
+
+    public void setGuestFirstName(String guestFirstName) {
+        this.guestFirstName = guestFirstName;
     }
 
     public String getPhoneNumber() {

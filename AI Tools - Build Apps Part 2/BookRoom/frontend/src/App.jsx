@@ -3,10 +3,12 @@ import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
 import RegisterPage from './pages/RegisterPage';
 import StatusPage from './pages/StatusPage';
+import SceneryPage from './pages/SceneryPage';
 
 function resolvePageFromPath(pathname) {
   if (pathname === '/register') return 'register';
   if (pathname === '/status') return 'status';
+  if (pathname === '/scenery') return 'scenery';
   return 'home';
 }
 
@@ -38,6 +40,7 @@ export default function App() {
         {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
         {currentPage === 'register' && <RegisterPage onNavigate={handleNavigate} />}
         {currentPage === 'status' && <StatusPage />}
+        {currentPage === 'scenery' && <SceneryPage />}
       </main>
 
       <footer className="app-footer">

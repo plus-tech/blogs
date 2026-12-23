@@ -4,6 +4,7 @@ const NAV_ITEMS = [
   { id: 'home', path: '/', label: 'ホーム' },
   { id: 'register', path: '/register', label: '宿泊登録' },
   { id: 'status', path: '/status', label: '宿泊状況照会' },
+  { id: 'scenery', path: '/scenery', label: '周辺風景' },
 ];
 
 export default function Navbar({ currentPage, onNavigate }) {

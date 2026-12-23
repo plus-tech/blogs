@@ -29,6 +29,8 @@ public class BookingRepository {
 
         return new Booking(
                 rs.getLong("id"),
+                rs.getString("guest_last_name"),
+                rs.getString("guest_first_name"),
                 rs.getString("guest_name"),
                 rs.getString("phone_number"),
                 checkInDate,
@@ -46,7 +48,8 @@ public class BookingRepository {
      * 全宿泊予約を取得
      */
     public List<Booking> findAll() {
-        String sql = "SELECT id, guest_name, phone_number, check_in_date, check_out_date, guest_count, created_at "
+        String sql = "SELECT id, guest_last_name, guest_first_name, guest_name, phone_number, "
+                   + "check_in_date, check_out_date, guest_count, created_at "
                    + "FROM bookroom_reservations ORDER BY check_in_date ASC, id DESC";
         return jdbcTemplate.query(sql, rowMapper);
     }
@@ -56,7 +59,8 @@ public class BookingRepository {
      * 宿泊対象日: [check_in_date, check_out_date)
      */
     public List<Booking> findOverlappingRange(LocalDate startDate, LocalDate endDate) {
-        String sql = "SELECT id, guest_name, phone_number, check_in_date, check_out_date, guest_count, created_at "
+        String sql = "SELECT id, guest_last_name, guest_first_name, guest_name, phone_number, "
+                   + "check_in_date, check_out_date, guest_count, created_at "
                    + "FROM bookroom_reservations "
                    + "WHERE check_in_date <= ? AND check_out_date > ? "
                    + "ORDER BY check_in_date ASC, id ASC";
@@ -67,7 +71,8 @@ public class BookingRepository {
      * ID指定で宿泊予約を取得
      */
     public Optional<Booking> findById(Long id) {
-        String sql = "SELECT id, guest_name, phone_number, check_in_date, check_out_date, guest_count, created_at "
+        String sql = "SELECT id, guest_last_name, guest_first_name, guest_name, phone_number, "
+                   + "check_in_date, check_out_date, guest_count, created_at "
                    + "FROM bookroom_reservations WHERE id = ?";
         try {
             Booking booking = jdbcTemplate.queryForObject(sql, rowMapper, id);
@@ -85,12 +90,15 @@ public class BookingRepository {
         Long newId = jdbcTemplate.queryForObject(seqSql, Long.class);
 
         String insertSql = "INSERT INTO bookroom_reservations "
-                         + "(id, guest_name, phone_number, check_in_date, check_out_date, guest_count, created_at) "
-                         + "VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)";
+                         + "(id, guest_last_name, guest_first_name, guest_name, phone_number, "
+                         + "check_in_date, check_out_date, guest_count, created_at) "
+                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)";
 
         jdbcTemplate.update(
                 insertSql,
                 newId,
+                booking.getGuestLastName(),
+                booking.getGuestFirstName(),
                 booking.getGuestName(),
                 booking.getPhoneNumber(),
                 Date.valueOf(booking.getCheckInDate()),
