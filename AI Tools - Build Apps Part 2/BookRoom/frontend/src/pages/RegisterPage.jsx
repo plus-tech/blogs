@@ -1,11 +1,17 @@
-import React, { useMemo, useState } from 'react';
-import { registerBooking } from '../api/bookingApi';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { fetchDailySummary, registerBooking } from '../api/bookingApi';
 
 function toDateInputValue(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+function minusOneDayStr(dateStr) {
+  const d = new Date(`${dateStr}T00:00:00`);
+  d.setDate(d.getDate() - 1);
+  return toDateInputValue(d);
 }
 
 export default function RegisterPage({ onNavigate }) {
@@ -23,6 +29,9 @@ export default function RegisterPage({ onNavigate }) {
   const [checkOutDate, setCheckOutDate] = useState(toDateInputValue(tomorrow));
   const [guestCount, setGuestCount] = useState(1);
 
+  const [periodSummary, setPeriodSummary] = useState([]);
+  const [checkingCapacity, setCheckingCapacity] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [createdBooking, setCreatedBooking] = useState(null);
@@ -34,6 +43,37 @@ export default function RegisterPage({ onNavigate }) {
     const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
     return diff > 0 ? diff : 0;
   }, [checkInDate, checkOutDate]);
+
+  const loadPeriodAvailability = useCallback(async (inDate, outDate, nightCount) => {
+    if (nightCount <= 0 || nightCount > 90) {
+      setPeriodSummary([]);
+      return;
+    }
+    setCheckingCapacity(true);
+    try {
+      const lastNight = minusOneDayStr(outDate);
+      const data = await fetchDailySummary(inDate, lastNight);
+      setPeriodSummary(data || []);
+    } catch {
+      setPeriodSummary([]);
+    } finally {
+      setCheckingCapacity(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPeriodAvailability(checkInDate, checkOutDate, nights);
+  }, [checkInDate, checkOutDate, nights, loadPeriodAvailability]);
+
+  const blockedDays = useMemo(() => {
+    const reqCount = Number(guestCount) || 1;
+    return periodSummary.filter((day) => day.guestCount + reqCount > day.maxGuests);
+  }, [periodSummary, guestCount]);
+
+  const minRemaining = useMemo(() => {
+    if (periodSummary.length === 0) return null;
+    return periodSummary.reduce((min, day) => Math.min(min, day.remainingGuests), Infinity);
+  }, [periodSummary]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -72,6 +112,7 @@ export default function RegisterPage({ onNavigate }) {
       setGuestFirstName('');
       setPhoneNumber('');
       setGuestCount(1);
+      await loadPeriodAvailability(checkInDate, checkOutDate, nights);
     } catch (err) {
       setErrorMsg(err.message || '登録に失敗しました。');
     } finally {
@@ -209,9 +250,32 @@ export default function RegisterPage({ onNavigate }) {
             </div>
           </div>
 
+          {nights > 0 && !checkingCapacity && periodSummary.length > 0 && (
+            <div className={`availability-box ${blockedDays.length > 0 ? 'blocked' : 'ok'}`}>
+              {blockedDays.length > 0 ? (
+                <div>
+                  <strong>定員上限のため予約できません：</strong>
+                  {blockedDays.map((d) => (
+                    <div key={d.date}>
+                      {d.date}（予約済: {d.guestCount}名 / 上限: {d.maxGuests}名 / 残り枠: {d.remainingGuests}名）
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <span>
+                  選択期間はご予約可能です（期間内の最小残り枠: <strong>{minRemaining}名</strong>）
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? '登録中...' : '宿泊を登録する'}
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={submitting || blockedDays.length > 0}
+            >
+              {submitting ? '登録中...' : blockedDays.length > 0 ? '上限に達しています' : '宿泊を登録する'}
             </button>
           </div>
         </form>

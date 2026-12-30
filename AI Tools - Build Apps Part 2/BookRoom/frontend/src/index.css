@@ -208,7 +208,7 @@ body {
 
 .feature-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 
@@ -461,7 +461,7 @@ body {
   border: none;
   padding: 14px 18px;
   display: grid;
-  grid-template-columns: 160px 1fr 110px;
+  grid-template-columns: 160px 1fr auto;
   align-items: center;
   gap: 12px;
   cursor: pointer;
@@ -727,6 +727,160 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* ==================== 宿泊人数制限（定員設定） ==================== */
+.availability-box {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.availability-box.ok {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+}
+
+.availability-box.blocked {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #fecaca;
+}
+
+.day-card.is-full {
+  border-left-color: var(--danger);
+}
+
+.occupancy-fill.full {
+  background-color: var(--danger);
+}
+
+.guest-badge.full {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill.open {
+  background-color: var(--success-bg);
+  color: var(--success);
+}
+
+.status-pill.full {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.status-pill.closed {
+  background-color: #f1f5f9;
+  color: var(--text-muted);
+}
+
+.capacity-form-card {
+  margin-bottom: 18px;
+}
+
+.capacity-form-card h2 {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+}
+
+.capacity-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.capacity-btn-wrap {
+  justify-content: flex-end;
+}
+
+.table-card {
+  padding: 12px 16px;
+}
+
+.capacity-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  min-width: 600px;
+}
+
+.capacity-table th,
+.capacity-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.capacity-table th {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.capacity-table tr.row-full {
+  background-color: #fffafb;
+}
+
+.cap-date-cell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cap-inline-input {
+  width: 72px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+
+.unit-label {
+  margin-left: 4px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.kind-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  background-color: var(--bg);
+  color: var(--text-muted);
+}
+
+.kind-badge.custom {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.cap-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-save-inline {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border-color: #bfdbfe;
+}
+
+.btn-save-inline:hover {
+  background-color: #dbeafe;
 }
 
 /* ==================== レスポンシブ対応 (タブレット・スマホ) ==================== */

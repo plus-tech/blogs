@@ -49,3 +49,28 @@ export async function fetchSceneryImages() {
   const res = await fetch(`${API_BASE}/scenery/images`);
   return handleResponse(res);
 }
+
+export async function fetchCapacities(startDate, endDate) {
+  const params = new URLSearchParams();
+  if (startDate) params.set('startDate', startDate);
+  if (endDate) params.set('endDate', endDate);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const res = await fetch(`${API_BASE}/capacities${query}`);
+  return handleResponse(res);
+}
+
+export async function saveCapacity(payload) {
+  const res = await fetch(`${API_BASE}/capacities`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(res);
+}
+
+export async function resetCapacity(date) {
+  const res = await fetch(`${API_BASE}/capacities/${date}`, {
+    method: 'DELETE',
+  });
+  return handleResponse(res);
+}

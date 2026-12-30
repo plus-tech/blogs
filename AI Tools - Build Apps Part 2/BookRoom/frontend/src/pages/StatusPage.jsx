@@ -74,8 +74,8 @@ export default function StatusPage() {
     }
   };
 
-  const maxGuestCount = useMemo(() => {
-    return dailyList.reduce((max, item) => Math.max(max, item.guestCount), 0);
+  const maxCapacityInPeriod = useMemo(() => {
+    return dailyList.reduce((max, item) => Math.max(max, item.maxGuests || 0), 0);
   }, [dailyList]);
 
   const totalPersonNights = useMemo(() => {
@@ -147,12 +147,13 @@ export default function StatusPage() {
         <div className="daily-list">
           {dailyList.map((day) => {
             const isExpanded = expandedDate === day.date;
-            const barWidth = maxGuestCount > 0 ? Math.round((day.guestCount / maxGuestCount) * 100) : 0;
+            const denom = day.maxGuests > 0 ? day.maxGuests : maxCapacityInPeriod;
+            const barWidth = denom > 0 ? Math.min(100, Math.round((day.guestCount / denom) * 100)) : 0;
             const d = new Date(`${day.date}T00:00:00`);
             const isWeekend = d.getDay() === 0 || d.getDay() === 6;
 
             return (
-              <div key={day.date} className={`card day-card ${day.guestCount > 0 ? 'has-guests' : ''}`}>
+              <div key={day.date} className={`card day-card ${day.guestCount > 0 ? 'has-guests' : ''} ${day.full ? 'is-full' : ''}`}>
                 <button
                   type="button"
                   className="day-summary-btn"
@@ -168,16 +169,21 @@ export default function StatusPage() {
                   <div className="day-bar-col" aria-hidden="true">
                     <div className="occupancy-track">
                       <div
-                        className="occupancy-fill"
+                        className={`occupancy-fill ${day.full ? 'full' : ''}`}
                         style={{ width: `${barWidth}%` }}
                       />
                     </div>
                   </div>
 
                   <div className="day-count-col">
-                    <span className={`guest-badge ${day.guestCount > 0 ? 'active' : ''}`}>
-                      {day.guestCount} 名
+                    <span className={`guest-badge ${day.full ? 'full' : day.guestCount > 0 ? 'active' : ''}`}>
+                      {day.guestCount} / {day.maxGuests} 名
                     </span>
+                    {day.maxGuests === 0 ? (
+                      <span className="status-pill closed">停止</span>
+                    ) : day.full ? (
+                      <span className="status-pill full">満室</span>
+                    ) : null}
                     <span className="expand-hint">
                       {day.guests.length > 0 ? (isExpanded ? '▲' : '▼') : ''}
                     </span>

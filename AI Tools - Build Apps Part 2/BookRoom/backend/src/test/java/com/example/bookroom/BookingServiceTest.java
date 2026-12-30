@@ -4,14 +4,19 @@ import com.example.bookroom.dto.BookingRequest;
 import com.example.bookroom.dto.BookingResponse;
 import com.example.bookroom.dto.DailyGuestSummaryResponse;
 import com.example.bookroom.exception.BadRequestException;
+import com.example.bookroom.exception.CapacityExceededException;
 import com.example.bookroom.model.Booking;
 import com.example.bookroom.repository.BookingRepository;
+import com.example.bookroom.repository.DailyCapacityRepository;
 import com.example.bookroom.service.BookingService;
+import com.example.bookroom.service.CapacityService;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,8 +45,28 @@ class BookingServiceTest {
         }
     }
 
+    static class StubCapacityRepository extends DailyCapacityRepository {
+        private final Map<LocalDate, Integer> limits;
+
+        StubCapacityRepository(Map<LocalDate, Integer> limits) {
+            super(null);
+            this.limits = limits;
+        }
+
+        @Override
+        public Map<LocalDate, Integer> findLimitsByDateRange(LocalDate startDate, LocalDate endDate) {
+            Map<LocalDate, Integer> result = new HashMap<>();
+            for (Map.Entry<LocalDate, Integer> entry : limits.entrySet()) {
+                if (!entry.getKey().isBefore(startDate) && !entry.getKey().isAfter(endDate)) {
+                    result.put(entry.getKey(), entry.getValue());
+                }
+            }
+            return result;
+        }
+    }
+
     @Test
-    void getDailyGuestSummaryAggregatesGuestsPerDate() {
+    void getDailyGuestSummaryIncludesCapacityAndRemaining() {
         LocalDate start = LocalDate.of(2026, 12, 7);
         LocalDate end = LocalDate.of(2026, 12, 9);
 
@@ -55,23 +80,34 @@ class BookingServiceTest {
         );
 
         StubBookingRepository stubRepo = new StubBookingRepository(List.of(booking1, booking2));
-        BookingService service = new BookingService(stubRepo);
+        StubCapacityRepository capRepo = new StubCapacityRepository(Map.of(LocalDate.of(2026, 12, 8), 3));
+        CapacityService capacityService = new CapacityService(capRepo, stubRepo, 10);
+        BookingService service = new BookingService(stubRepo, capacityService);
 
         List<DailyGuestSummaryResponse> result = service.getDailyGuestSummary(start, end);
 
         assertEquals(3, result.size());
-        assertEquals(LocalDate.of(2026, 12, 7), result.get(0).getDate());
         assertEquals(2, result.get(0).getGuestCount());
-        assertEquals(LocalDate.of(2026, 12, 8), result.get(1).getDate());
+        assertEquals(10, result.get(0).getMaxGuests());
+        assertEquals(8, result.get(0).getRemainingGuests());
+        assertFalse(result.get(0).isFull());
+
+        // 12/8 has custom limit 3 and 3 guests -> full
         assertEquals(3, result.get(1).getGuestCount());
-        assertEquals(LocalDate.of(2026, 12, 9), result.get(2).getDate());
+        assertEquals(3, result.get(1).getMaxGuests());
+        assertEquals(0, result.get(1).getRemainingGuests());
+        assertTrue(result.get(1).isFull());
+        assertTrue(result.get(1).isCustomLimit());
+
         assertEquals(1, result.get(2).getGuestCount());
     }
 
     @Test
     void registerBookingCombinesLastAndFirstName() {
         StubBookingRepository stubRepo = new StubBookingRepository(List.of());
-        BookingService service = new BookingService(stubRepo);
+        StubCapacityRepository capRepo = new StubCapacityRepository(Map.of());
+        CapacityService capacityService = new CapacityService(capRepo, stubRepo, 10);
+        BookingService service = new BookingService(stubRepo, capacityService);
 
         BookingRequest req = new BookingRequest();
         req.setGuestLastName("山田");
@@ -90,9 +126,38 @@ class BookingServiceTest {
     }
 
     @Test
+    void registerBookingRejectsWhenDailyCapacityExceeded() {
+        Booking existing = new Booking(
+                1L, "佐藤", "花子", "佐藤 花子", "090-9999-0000",
+                LocalDate.of(2026, 12, 30), LocalDate.of(2027, 1, 1), 3, LocalDateTime.now()
+        );
+        StubBookingRepository stubRepo = new StubBookingRepository(List.of(existing));
+        StubCapacityRepository capRepo = new StubCapacityRepository(Map.of(LocalDate.of(2026, 12, 31), 4));
+        CapacityService capacityService = new CapacityService(capRepo, stubRepo, 10);
+        BookingService service = new BookingService(stubRepo, capacityService);
+
+        BookingRequest req = new BookingRequest();
+        req.setGuestLastName("田中");
+        req.setGuestFirstName("一郎");
+        req.setPhoneNumber("090-0000-0000");
+        req.setCheckInDate(LocalDate.of(2026, 12, 30));
+        req.setCheckOutDate(LocalDate.of(2027, 1, 1));
+        req.setGuestCount(2); // 12/31 has 3 + 2 = 5 > limit 4
+
+        CapacityExceededException ex = assertThrows(
+                CapacityExceededException.class,
+                () -> service.registerBooking(req)
+        );
+        assertTrue(ex.getMessage().contains("2026-12-31"));
+        assertFalse(stubRepo.insertCalled);
+    }
+
+    @Test
     void registerBookingRejectsInvalidDateRange() {
         StubBookingRepository stubRepo = new StubBookingRepository(List.of());
-        BookingService service = new BookingService(stubRepo);
+        StubCapacityRepository capRepo = new StubCapacityRepository(Map.of());
+        CapacityService capacityService = new CapacityService(capRepo, stubRepo, 10);
+        BookingService service = new BookingService(stubRepo, capacityService);
 
         BookingRequest req = new BookingRequest();
         req.setGuestLastName("田中");

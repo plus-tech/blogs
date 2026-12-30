@@ -38,5 +38,19 @@ COMMENT ON COLUMN bookroom_reservations.guest_name       IS '宿泊客氏名（�
 COMMENT ON COLUMN bookroom_reservations.phone_number    IS '電話番号';
 COMMENT ON COLUMN bookroom_reservations.check_in_date   IS 'チェックイン日';
 COMMENT ON COLUMN bookroom_reservations.check_out_date  IS 'チェックアウト日';
-COMMENT ON COLUMN bookroom_reservations.guest_count     IS '宿泊人数';
-COMMENT ON COLUMN bookroom_reservations.created_at      IS '登録日時';
+COMMENT ON COLUMN bookroom_reservations.guest_count      IS '宿泊人数';
+COMMENT ON COLUMN bookroom_reservations.created_at       IS '登録日時';
+
+-- 5. 日別宿泊人数上限設定テーブル
+CREATE TABLE bookroom_daily_capacity (
+    target_date  DATE        NOT NULL,
+    max_guests   NUMBER(5)   NOT NULL,
+    updated_at   TIMESTAMP   DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_bookroom_daily_capacity PRIMARY KEY (target_date),
+    CONSTRAINT chk_bookroom_max_guests CHECK (max_guests >= 0)
+);
+
+COMMENT ON TABLE  bookroom_daily_capacity             IS 'BookRoom 日別宿泊人数上限設定テーブル';
+COMMENT ON COLUMN bookroom_daily_capacity.target_date IS '対象日';
+COMMENT ON COLUMN bookroom_daily_capacity.max_guests  IS '宿泊上限人数 (0は受入停止)';
+COMMENT ON COLUMN bookroom_daily_capacity.updated_at  IS '更新日時';
